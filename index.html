@@ -1,1 +1,1920 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Основы географии — Обучающий мини-курс</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & BASE STYLES (FOREST + OCEAN + WARM SAND ATLAS)
+       ========================================================================= */
+    :root {
+      --bg-sand: #F6F3EC;
+      --sand-soft: #EDE6D6;
+      --sand-accent: #D4B982;
+      --forest-dark: #1B4332;
+      --forest-moss: #2D6A4F;
+      --ocean-teal: #1A657A;
+      --ocean-soft: #E3F1F4;
+      --card-bg: #FFFFFF;
+      --card-border: #E2DCD0;
+      --text-main: #1C2A24;
+      --text-muted: #52645B;
+      --success-bg: #E8F5EE;
+      --success-border: #2D6A4F;
+      --error-bg: #FDF0EC;
+      --error-border: #C25E44;
+      --error-text: #9A3B26;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-soft: 0 10px 30px rgba(27, 67, 50, 0.06);
+      --shadow-hover: 0 18px 40px rgba(27, 67, 50, 0.11);
+      --header-h: 64px;
+    }
 
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--header-h) + 20px);
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text-main);
+      background-color: var(--bg-sand);
+      /* Subtle topographic contour lines background pattern */
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420'%3E%3Cg fill='none' stroke='%231B4332' stroke-width='1' stroke-opacity='0.055'%3E%3Cpath d='M-40 90 C 60 20, 170 150, 270 70 C 340 15, 390 60, 460 30'/%3E%3Cpath d='M-40 140 C 70 70, 160 190, 280 115 C 350 70, 400 120, 460 90'/%3E%3Cpath d='M-40 205 C 85 140, 175 255, 295 180 C 365 135, 410 185, 460 160'/%3E%3Cpath d='M-40 280 C 90 220, 195 330, 315 260 C 375 225, 415 260, 460 245'/%3E%3Cpath d='M-40 355 C 105 300, 210 395, 330 335 C 385 305, 420 340, 460 325'/%3E%3Ccircle cx='120' cy='110' r='44'/%3E%3Ccircle cx='120' cy='110' r='22'/%3E%3Ccircle cx='330' cy='305' r='52'/%3E%3Ccircle cx='330' cy='305' r='28'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 420px 420px;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* =========================================================================
+       2. COMPACT STICKY HEADER + READING PROGRESS BAR
+       ========================================================================= */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(246, 243, 236, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .header-inner {
+      min-height: var(--header-h);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+      padding: 8px 0;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--forest-dark);
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+      justify-self: start;
+    }
+
+    .compass-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--forest-dark);
+      color: #F6F3EC;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(27, 67, 50, 0.22);
+    }
+
+    .compass-needle {
+      transform-origin: 12px 12px;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .brand:hover .compass-needle {
+      transform: rotate(55deg);
+    }
+
+    .header-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--sand-soft);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+    }
+
+    .header-nav a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      transition: color 0.2s ease, background-color 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .header-nav a:hover {
+      color: var(--forest-dark);
+      background: #FFFFFF;
+    }
+
+    .author-badge {
+      justify-self: end;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--forest-dark);
+      background: #FFFFFF;
+      border: 1px solid var(--card-border);
+      padding: 6px 13px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(27, 67, 50, 0.04);
+    }
+
+    .reading-progress-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: rgba(27, 67, 50, 0.08);
+    }
+
+    .reading-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--forest-dark) 0%, var(--forest-moss) 45%, var(--ocean-teal) 100%);
+      transition: width 0.08s linear;
+    }
+
+    /* =========================================================================
+       3. HERO SECTION (2-COLUMN ATLAS LAYOUT)
+       ========================================================================= */
+    .hero {
+      padding: 54px 0 38px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--ocean-soft);
+      color: var(--ocean-teal);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      margin-bottom: 18px;
+      border: 1px solid rgba(26, 101, 122, 0.18);
+    }
+
+    .hero-title {
+      font-size: clamp(30px, 4.2vw, 44px);
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      color: var(--forest-dark);
+      margin-bottom: 18px;
+    }
+
+    .hero-desc {
+      font-size: 16.5px;
+      color: var(--text-muted);
+      margin-bottom: 26px;
+      max-width: 540px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 26px;
+    }
+
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 26px;
+      border-radius: 12px;
+      background: var(--forest-dark);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 700;
+      box-shadow: 0 10px 22px rgba(27, 67, 50, 0.22);
+      transition: transform 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .cta-btn:hover {
+      background: var(--forest-moss);
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px rgba(27, 67, 50, 0.28);
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .info-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 10px;
+      background: #FFFFFF;
+      border: 1px solid var(--card-border);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .info-chip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ocean-teal);
+    }
+
+    /* Floating Hero Photo Card */
+    .hero-visual-wrap {
+      position: relative;
+      animation: heroFloat 6.5s ease-in-out infinite;
+    }
+
+    @keyframes heroFloat {
+      0%, 100% { transform: translateY(0px); }
+      50%      { transform: translateY(-9px); }
+    }
+
+    .hero-photo-card {
+      background: #FFFFFF;
+      padding: 10px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--card-border);
+      box-shadow: 0 20px 44px rgba(27, 67, 50, 0.12);
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+      position: relative;
+    }
+
+    .hero-photo-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 26px 54px rgba(27, 67, 50, 0.16);
+    }
+
+    .hero-photo-box {
+      width: 100%;
+      aspect-ratio: 16 / 11;
+      border-radius: 13px;
+      overflow: hidden;
+      background: var(--ocean-soft);
+    }
+
+    .hero-photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .hero-photo-card:hover .hero-photo-box img {
+      transform: scale(1.04);
+    }
+
+    .hero-caption-badge {
+      position: absolute;
+      left: 24px;
+      bottom: 24px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--card-border);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--forest-dark);
+      box-shadow: 0 8px 20px rgba(27, 67, 50, 0.12);
+    }
+
+    /* =========================================================================
+       4. COURSE PROGRESS STRIP
+       ========================================================================= */
+    .progress-strip {
+      background: #FFFFFF;
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 18px 22px;
+      margin: 12px 0 34px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .progress-strip-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .progress-label {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--forest-dark);
+    }
+
+    .progress-percent {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ocean-teal);
+    }
+
+    .course-bar-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--sand-soft);
+      overflow: hidden;
+    }
+
+    .course-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--forest-moss), var(--ocean-teal));
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* =========================================================================
+       5. LESSON CARDS & SCROLL-REVEAL ANIMATION
+       ========================================================================= */
+    .lessons-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+      margin-bottom: 48px;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .lesson-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 34px;
+      box-shadow: var(--shadow-soft);
+      transition: box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+
+    .lesson-card:hover {
+      box-shadow: var(--shadow-hover);
+      border-color: #D2C9B8;
+    }
+
+    .lesson-card.completed {
+      border-color: rgba(45, 106, 79, 0.45);
+    }
+
+    .lesson-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .lesson-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 12px;
+      border-radius: 8px;
+      background: var(--sand-soft);
+      color: var(--forest-dark);
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .complete-btn {
+      appearance: none;
+      border: 1.5px solid var(--card-border);
+      background: var(--bg-sand);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 15px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .complete-btn:hover {
+      border-color: var(--forest-moss);
+      color: var(--forest-dark);
+      background: #FFFFFF;
+    }
+
+    .complete-btn.is-done {
+      background: var(--forest-dark);
+      border-color: var(--forest-dark);
+      color: #FFFFFF;
+    }
+
+    .lesson-title {
+      font-size: clamp(22px, 2.8vw, 28px);
+      font-weight: 800;
+      color: var(--forest-dark);
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      margin-bottom: 22px;
+    }
+
+    .lesson-body {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    .lesson-body.reverse .lesson-text {
+      order: 2;
+    }
+
+    .lesson-body.reverse .lesson-media {
+      order: 1;
+    }
+
+    .lesson-text p {
+      font-size: 15.5px;
+      color: var(--text-main);
+      margin-bottom: 14px;
+    }
+
+    .fact-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .fact-list li {
+      position: relative;
+      padding-left: 22px;
+      font-size: 14.5px;
+      color: var(--text-muted);
+    }
+
+    .fact-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--ocean-teal);
+    }
+
+    .fact-list li strong {
+      color: var(--text-main);
+    }
+
+    /* Lesson Photos */
+    .photo-frame {
+      width: 100%;
+      aspect-ratio: 16 / 11;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--card-border);
+      background: var(--ocean-soft);
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .photo-frame:hover img {
+      transform: scale(1.05);
+    }
+
+    .photo-caption {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* =========================================================================
+       6. LESSON-SPECIFIC INTERACTIVE & VISUAL WIDGETS
+       ========================================================================= */
+
+    /* Lesson 1: Earth Cross-Section Interactive Widget */
+    .earth-widget {
+      margin-top: 26px;
+      padding: 22px;
+      border-radius: var(--radius-md);
+      background: var(--bg-sand);
+      border: 1px solid var(--card-border);
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .earth-svg-box {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .earth-svg-box svg {
+      width: 168px;
+      height: 168px;
+      display: block;
+    }
+
+    .earth-layer-ring {
+      cursor: pointer;
+      transition: opacity 0.25s ease, transform 0.25s ease, stroke-width 0.25s ease;
+      transform-origin: 100px 100px;
+    }
+
+    .earth-layer-ring.active-ring {
+      stroke: #FFFFFF;
+      stroke-width: 3;
+      filter: drop-shadow(0 0 6px rgba(27, 67, 50, 0.35));
+    }
+
+    .earth-controls-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--forest-dark);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .pill-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .pill-btn {
+      appearance: none;
+      border: 1px solid var(--card-border);
+      background: #FFFFFF;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--ocean-teal);
+      color: var(--ocean-teal);
+    }
+
+    .pill-btn.active {
+      background: var(--forest-dark);
+      border-color: var(--forest-dark);
+      color: #FFFFFF;
+    }
+
+    .earth-info-panel {
+      background: #FFFFFF;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .earth-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .earth-meta-chip {
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--ocean-soft);
+      color: var(--ocean-teal);
+    }
+
+    .earth-meta-chip.warm {
+      background: var(--sand-soft);
+      color: var(--forest-dark);
+    }
+
+    .earth-fact-text {
+      font-size: 14px;
+      color: var(--text-main);
+      margin: 0;
+    }
+
+    /* Lesson 2: 6 Continents Mini-Grid */
+    .continents-grid {
+      margin-top: 26px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .continent-card {
+      background: var(--bg-sand);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      transition: transform 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+    }
+
+    .continent-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--ocean-teal);
+      background: #FFFFFF;
+    }
+
+    .continent-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .continent-name {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--forest-dark);
+    }
+
+    .continent-area {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ocean-teal);
+      white-space: nowrap;
+    }
+
+    .continent-fact {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* Lesson 3: Earth Extremes Contrast Strip */
+    .extremes-strip {
+      margin-top: 26px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .extreme-box {
+      border-radius: 12px;
+      padding: 16px 18px;
+      border: 1px solid var(--card-border);
+      background: var(--bg-sand);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .extreme-box.peak {
+      background: #F4F7F4;
+      border-color: rgba(45, 106, 79, 0.25);
+    }
+
+    .extreme-box.trench {
+      background: var(--ocean-soft);
+      border-color: rgba(26, 101, 122, 0.25);
+    }
+
+    .extreme-val {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--forest-dark);
+      letter-spacing: -0.02em;
+    }
+
+    .extreme-box.trench .extreme-val {
+      color: var(--ocean-teal);
+    }
+
+    .extreme-label {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .extreme-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* Lesson 4: Dual Photo Showcase + Natural Zones Switcher */
+    .dual-photos {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .dual-photos .photo-frame {
+      aspect-ratio: 4 / 3;
+    }
+
+    .zones-widget {
+      margin-top: 26px;
+      padding: 22px;
+      border-radius: var(--radius-md);
+      background: var(--bg-sand);
+      border: 1px solid var(--card-border);
+    }
+
+    .zone-card-out {
+      background: #FFFFFF;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      transition: opacity 0.2s ease;
+    }
+
+    .zone-stat-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ocean-teal);
+      margin-bottom: 4px;
+    }
+
+    .zone-stat-val {
+      font-size: 14px;
+      color: var(--text-main);
+      font-weight: 500;
+      line-height: 1.45;
+    }
+
+    /* Lesson 5: 3 Highlight Stat Boxes */
+    .stats-row {
+      margin-top: 26px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .stat-box {
+      background: var(--bg-sand);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+      transition: transform 0.25s ease;
+    }
+
+    .stat-box:hover {
+      transform: translateY(-3px);
+    }
+
+    .stat-num {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--forest-dark);
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+
+    .stat-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* =========================================================================
+       7. INTERACTIVE MINI-QUIZ SECTION
+       ========================================================================= */
+    .quiz-section {
+      margin-bottom: 56px;
+    }
+
+    .quiz-card {
+      background: #FFFFFF;
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 36px;
+      box-shadow: var(--shadow-soft);
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .quiz-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .quiz-heading {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--forest-dark);
+    }
+
+    .quiz-step {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ocean-teal);
+      background: var(--ocean-soft);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .quiz-question {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 20px;
+      line-height: 1.4;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-bottom: 20px;
+    }
+
+    .quiz-opt-btn {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: 1.5px solid var(--card-border);
+      background: var(--bg-sand);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .quiz-opt-btn:hover:not(:disabled) {
+      border-color: var(--ocean-teal);
+      background: #FFFFFF;
+      transform: translateX(4px);
+    }
+
+    .quiz-opt-btn:disabled {
+      cursor: default;
+    }
+
+    .quiz-opt-btn.is-correct {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--forest-dark);
+    }
+
+    .quiz-opt-btn.is-wrong {
+      background: var(--error-bg);
+      border-color: var(--error-border);
+      color: var(--error-text);
+    }
+
+    .quiz-feedback {
+      display: none;
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 14.5px;
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    .quiz-feedback.show {
+      display: block;
+    }
+
+    .quiz-feedback.good {
+      background: var(--success-bg);
+      border: 1px solid rgba(45, 106, 79, 0.3);
+      color: var(--forest-dark);
+    }
+
+    .quiz-feedback.bad {
+      background: var(--error-bg);
+      border: 1px solid rgba(194, 94, 68, 0.3);
+      color: var(--error-text);
+    }
+
+    .quiz-next-btn {
+      display: none;
+      appearance: none;
+      border: none;
+      background: var(--forest-dark);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 700;
+      padding: 12px 24px;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .quiz-next-btn.show {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .quiz-next-btn:hover {
+      background: var(--forest-moss);
+      transform: translateY(-2px);
+    }
+
+    .quiz-result {
+      display: none;
+      text-align: center;
+      padding: 12px 0 4px;
+    }
+
+    .quiz-result.show {
+      display: block;
+    }
+
+    .quiz-score-big {
+      font-size: 46px;
+      font-weight: 800;
+      color: var(--forest-dark);
+      line-height: 1.1;
+      margin-bottom: 10px;
+    }
+
+    .quiz-rating {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+    }
+
+    /* =========================================================================
+       8. MINIMAL FOOTER (NO AUTHOR REPETITION)
+       ========================================================================= */
+    .site-footer {
+      border-top: 1px solid var(--card-border);
+      background: var(--sand-soft);
+      padding: 22px 0;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .back-top-link {
+      text-decoration: none;
+      font-weight: 700;
+      color: var(--forest-dark);
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #FFFFFF;
+      border: 1px solid var(--card-border);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .back-top-link:hover {
+      transform: translateY(-2px);
+      border-color: var(--forest-moss);
+    }
+
+    /* =========================================================================
+       9. RESPONSIVE BREAKPOINTS
+       ========================================================================= */
+    @media (max-width: 920px) {
+      .header-inner {
+        grid-template-columns: 1fr auto;
+        row-gap: 8px;
+      }
+
+      .header-nav {
+        grid-column: 1 / -1;
+        justify-self: center;
+        order: 3;
+      }
+
+      .hero-grid,
+      .lesson-body {
+        grid-template-columns: 1fr;
+      }
+
+      .lesson-body.reverse .lesson-text,
+      .lesson-body.reverse .lesson-media {
+        order: unset;
+      }
+
+      .continents-grid,
+      .extremes-strip,
+      .stats-row,
+      .zone-card-out {
+        grid-template-columns: 1fr;
+      }
+
+      .earth-widget {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+
+      .pill-tabs,
+      .earth-meta-row {
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .hero {
+        padding: 32px 0 24px;
+      }
+
+      .lesson-card,
+      .quiz-card {
+        padding: 22px 18px;
+      }
+
+      .dual-photos {
+        grid-template-columns: 1fr;
+      }
+
+      .author-badge {
+        font-size: 11.5px;
+        padding: 5px 10px;
+      }
+
+      .header-nav a {
+        padding: 6px 11px;
+        font-size: 12.5px;
+      }
+    }
+  </style>
+</head>
+<body id="top">
+
+  <!-- =========================================================================
+       COMPACT STICKY HEADER (SINGLE AUTHOR CREDIT ON RIGHT)
+       ========================================================================= -->
+  <header class="site-header">
+    <div class="container">
+      <div class="header-inner">
+        <a href="#top" class="brand">
+          <span class="compass-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <polygon class="compass-needle" points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="#D4B982" stroke="#D4B982" />
+            </svg>
+          </span>
+          <span>Основы географии</span>
+        </a>
+
+        <nav class="header-nav" aria-label="Навигация по курсу">
+          <a href="#lessons">Уроки</a>
+          <a href="#zones">Природные зоны</a>
+          <a href="#quiz">Мини-тест</a>
+        </nav>
+
+        <div class="author-badge">Выполнил: Карунос Герман ПО-22</div>
+      </div>
+    </div>
+    <div class="reading-progress-track" aria-hidden="true">
+      <div class="reading-progress-fill" id="readingProgress"></div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- =======================================================================
+         HERO SECTION
+         ======================================================================= -->
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <span class="hero-pill">Обучающий мини-курс</span>
+          <h1 class="hero-title">География простыми словами: как устроена наша планета</h1>
+          <p class="hero-desc">
+            За пять коротких уроков вы разберётесь, что скрывается внутри Земли, почему материки постоянно движутся, чем погода отличается от климата и как сегодня работают современные географы.
+          </p>
+          <div class="hero-actions">
+            <a href="#lesson-1" class="cta-btn">Начать обучение ↓</a>
+          </div>
+          <div class="hero-badges">
+            <span class="info-chip"><span class="info-chip-dot"></span>5 уроков</span>
+            <span class="info-chip"><span class="info-chip-dot"></span>Интерактивные схемы</span>
+            <span class="info-chip"><span class="info-chip-dot"></span>Тест в конце</span>
+          </div>
+        </div>
+
+        <div class="hero-visual-wrap">
+          <div class="hero-photo-card">
+            <div class="hero-photo-box">
+              <img
+                src="https://images.pexels.com/photos/8828413/pexels-photo-8828413.jpeg?auto=compress&w=1260&h=750&dpr=1"
+                alt="Карта мира и компас на столе путешественника"
+                referrerpolicy="no-referrer"
+                onerror="handleImgError(this, 'Карта мира и компас')"
+              />
+            </div>
+            <div class="hero-caption-badge">Планета Земля · 510 млн км²</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         COURSE PROGRESS STRIP
+         ======================================================================= -->
+    <section class="progress-strip" id="lessons" aria-label="Прогресс прохождения курса">
+      <div class="progress-strip-top">
+        <span class="progress-label" id="courseProgressText">Прогресс курса: 0 из 5 уроков пройдено</span>
+        <span class="progress-percent" id="courseProgressPct">0%</span>
+      </div>
+      <div class="course-bar-track">
+        <div class="course-bar-fill" id="courseProgressBar"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         5 EDUCATIONAL LESSONS
+         ======================================================================= -->
+    <div class="lessons-stack">
+
+      <!-- УРОК 1 -->
+      <article class="lesson-card reveal" id="lesson-1" data-lesson="1">
+        <div class="lesson-header">
+          <span class="lesson-tag">Урок 01</span>
+          <button type="button" class="complete-btn" data-toggle-lesson="1">Отметить урок пройденным</button>
+        </div>
+        <h2 class="lesson-title">Строение Земли и географические координаты</h2>
+
+        <div class="lesson-body">
+          <div class="lesson-text">
+            <p>
+              Если мысленно разрезать Землю пополам, она окажется похожа на многослойный плод. Сверху находится тонкая твёрдая <strong>земная кора</strong>, под ней — горячая и вязкая <strong>мантия</strong>, а в самом центре расположено раскалённое металлическое <strong>ядро</strong>.
+            </p>
+            <p>
+              Чтобы точно находить любое место на поверхности планеты, люди придумали сетку координат — это как почтовый адрес для каждой точки Земли. <strong>Широта</strong> показывает, насколько далеко точка от экватора (на север или юг), а <strong>долгота</strong> — её положение относительно нулевого Гринвичского меридиана (на восток или запад).
+            </p>
+            <ul class="fact-list">
+              <li><strong>Радиус Земли</strong> — около 6 371 км, при этом самая глубокая скважина прошла всего 12 км.</li>
+              <li><strong>Экватор</strong> делит планету на Северное и Южное полушария, его длина — 40 075 км.</li>
+              <li><strong>GPS и ГЛОНАСС</strong> используют именно широту и долготу, чтобы строить маршруты в телефоне.</li>
+            </ul>
+          </div>
+
+          <div class="lesson-media">
+            <div class="photo-frame">
+              <img
+                src="https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Whole_world_-_land_and_oceans.jpg/3840px-Whole_world_-_land_and_oceans.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail"
+                alt="Спутниковая карта Земли: суша и океаны"
+                referrerpolicy="no-referrer"
+                loading="lazy"
+                onerror="handleImgError(this, 'Спутниковая карта Земли')"
+              />
+            </div>
+            <p class="photo-caption">Спутниковый снимок поверхности Земли без облаков</p>
+          </div>
+        </div>
+
+        <!-- Интерактивный виджет «Разрез Земли» -->
+        <div class="earth-widget" aria-label="Интерактивный разрез Земли">
+          <div class="earth-svg-box">
+            <svg viewBox="0 0 200 200" role="img" aria-label="Схема слоёв Земли">
+              <circle class="earth-layer-ring active-ring" data-layer="crust" cx="100" cy="100" r="90" fill="#2D6A4F" />
+              <circle class="earth-layer-ring" data-layer="mantle" cx="100" cy="100" r="78" fill="#C97B3A" />
+              <circle class="earth-layer-ring" data-layer="outer" cx="100" cy="100" r="46" fill="#E39D34" />
+              <circle class="earth-layer-ring" data-layer="inner" cx="100" cy="100" r="24" fill="#F4D35E" />
+            </svg>
+          </div>
+          <div>
+            <div class="earth-controls-title">Разрез Земли — выберите слой</div>
+            <div class="pill-tabs" id="earthTabs">
+              <button type="button" class="pill-btn active" data-layer="crust">Земная кора</button>
+              <button type="button" class="pill-btn" data-layer="mantle">Мантия</button>
+              <button type="button" class="pill-btn" data-layer="outer">Внешнее ядро</button>
+              <button type="button" class="pill-btn" data-layer="inner">Внутреннее ядро</button>
+            </div>
+            <div class="earth-info-panel" aria-live="polite">
+              <div class="earth-meta-row">
+                <span class="earth-meta-chip" id="earthDepth">Глубина: 5–70 км</span>
+                <span class="earth-meta-chip warm" id="earthTemp">Температура: до +1 000 °C</span>
+              </div>
+              <p class="earth-fact-text" id="earthFact">
+                Самый тонкий и твёрдый верхний слой планеты, на котором находятся все материки, горы и дно океанов.
+              </p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- УРОК 2 -->
+      <article class="lesson-card reveal" id="lesson-2" data-lesson="2">
+        <div class="lesson-header">
+          <span class="lesson-tag">Урок 02</span>
+          <button type="button" class="complete-btn" data-toggle-lesson="2">Отметить урок пройденным</button>
+        </div>
+        <h2 class="lesson-title">Материки и Мировой океан</h2>
+
+        <div class="lesson-body reverse">
+          <div class="lesson-text">
+            <p>
+              Из космоса Земля выглядит голубой неспроста: около <strong>71% её поверхности</strong> занимает Мировой океан. Все океаны соединены между собой и образуют единую водную оболочку, которую учёные делят на Тихий, Атлантический, Индийский, Северный Ледовитый (а также часто выделяют Южный океан вокруг Антарктиды).
+            </p>
+            <p>
+              Океан — это главный «обогреватель» и «кондиционер» планеты. Мощные течения, такие как тёплый <strong>Гольфстрим</strong>, переносят огромные объёмы тепла от экватора к северным берегам, делая зиму в Европе заметно мягче.
+            </p>
+            <ul class="fact-list">
+              <li><strong>Тихий океан</strong> — крупнейший: он занимает почти треть всей поверхности Земли.</li>
+              <li><strong>6 материков</strong> составляют оставшиеся 29% площади планеты.</li>
+              <li><strong>97% всей воды</strong> на Земле — солёная, и лишь около 3% приходится на пресную.</li>
+            </ul>
+          </div>
+
+          <div class="lesson-media">
+            <div class="photo-frame">
+              <img
+                src="https://media.istockphoto.com/id/1302343043/photo/clean-ocean-waves-breaking-on-white-sand-beach-with-turquoise-emerald-coloured-water.jpg?s=612x612&w=0&k=20&c=DyNMi9jSz2lQLpwr9XvY6VEk2VvACh1X_av695Gs8nU="
+                alt="Бирюзовые океанские волны у песчаного берега"
+                referrerpolicy="no-referrer"
+                loading="lazy"
+                onerror="handleImgError(this, 'Мировой океан')"
+              />
+            </div>
+            <p class="photo-caption">Прибрежные воды Мирового океана</p>
+          </div>
+        </div>
+
+        <!-- 6 материков -->
+        <div class="continents-grid" aria-label="Шесть материков Земли">
+          <div class="continent-card">
+            <div class="continent-top">
+              <span class="continent-name">Евразия</span>
+              <span class="continent-area">54 млн км²</span>
+            </div>
+            <p class="continent-fact">Самый большой материк, объединяющий Европу и Азию.</p>
+          </div>
+          <div class="continent-card">
+            <div class="continent-top">
+              <span class="continent-name">Африка</span>
+              <span class="continent-area">30,3 млн км²</span>
+            </div>
+            <p class="continent-fact">Самый жаркий материк, пересекаемый экватором почти по центру.</p>
+          </div>
+          <div class="continent-card">
+            <div class="continent-top">
+              <span class="continent-name">Северная Америка</span>
+              <span class="continent-area">24,2 млн км²</span>
+            </div>
+            <p class="continent-fact">Здесь расположен самый большой остров мира — Гренландия.</p>
+          </div>
+          <div class="continent-card">
+            <div class="continent-top">
+              <span class="continent-name">Южная Америка</span>
+              <span class="continent-area">17,8 млн км²</span>
+            </div>
+            <p class="continent-fact">Самый влажный материк с самой полноводной рекой — Амазонкой.</p>
+          </div>
+          <div class="continent-card">
+            <div class="continent-top">
+              <span class="continent-name">Антарктида</span>
+              <span class="continent-area">14,1 млн км²</span>
+            </div>
+            <p class="continent-fact">Ледяной материк, где нет постоянного населения и государств.</p>
+          </div>
+          <div class="continent-card">
+            <div class="continent-top">
+              <span class="continent-name">Австралия</span>
+              <span class="continent-area">7,7 млн км²</span>
+            </div>
+            <p class="continent-fact">Самый маленький и самый сухой материк, целиком занятый одной страной.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- УРОК 3 -->
+      <article class="lesson-card reveal" id="lesson-3" data-lesson="3">
+        <div class="lesson-header">
+          <span class="lesson-tag">Урок 03</span>
+          <button type="button" class="complete-btn" data-toggle-lesson="3">Отметить урок пройденным</button>
+        </div>
+        <h2 class="lesson-title">Рельеф: как появляются горы и равнины</h2>
+
+        <div class="lesson-body">
+          <div class="lesson-text">
+            <p>
+              Земная кора — не сплошная скорлупа, а гигантский пазл из <strong>литосферных плит</strong>. Они медленно скользят по верхнему слою мантии со скоростью всего несколько сантиметров в год — примерно так же быстро растут ногти.
+            </p>
+            <p>
+              Там, где плиты сталкиваются, края суши сминаются в складки и поднимаются вверх — так за миллионы лет выросли <strong>Гималаи</strong> и <strong>Анды</strong>. На стыках плит чаще всего происходят землетрясения и извергаются вулканы. Одновременно ветер, дожди и реки постепенно стачивают острые вершины, превращая древние горы в пологие равнины.
+            </p>
+            <ul class="fact-list">
+              <li><strong>Внутренние силы</strong> (движение плит, вулканы) создают крупные неровности рельефа.</li>
+              <li><strong>Внешние силы</strong> (вода, ветер, ледники) сглаживают их и формируют долины.</li>
+              <li><strong>Гималаи продолжают расти</strong> примерно на 4–5 миллиметров каждый год.</li>
+            </ul>
+          </div>
+
+          <div class="lesson-media">
+            <div class="photo-frame">
+              <img
+                src="https://media.istockphoto.com/id/888011336/photo/ama-dablam-peak-near-the-village-of-dingboche-in-the-khumbu-area-of-nepal-on-the-hiking-trail.jpg?s=612x612&w=0&k=20&c=XZr0X3opF_ZhVCpy4jcb7f_b58v1ZHwG3K-CwrxQXhU="
+                alt="Горная вершина Ама-Даблам в Гималаях"
+                referrerpolicy="no-referrer"
+                loading="lazy"
+                onerror="handleImgError(this, 'Горные вершины Гималаев')"
+              />
+            </div>
+            <p class="photo-caption">Вершина Ама-Даблам в Гималаях (Непал)</p>
+          </div>
+        </div>
+
+        <!-- Контраст высот и глубин -->
+        <div class="extremes-strip" aria-label="Рекорды высоты и глубины на Земле">
+          <div class="extreme-box peak">
+            <span class="extreme-val">+8 848 м</span>
+            <span class="extreme-label">Гора Эверест</span>
+            <span class="extreme-sub">Высшая точка суши (Гималаи)</span>
+          </div>
+          <div class="extreme-box">
+            <span class="extreme-val">0 м</span>
+            <span class="extreme-label">Уровень Мирового океана</span>
+            <span class="extreme-sub">Точка отсчёта всех высот и глубин</span>
+          </div>
+          <div class="extreme-box trench">
+            <span class="extreme-val">−10 994 м</span>
+            <span class="extreme-label">Марианская впадина</span>
+            <span class="extreme-sub">Самая глубокая точка (Тихий океан)</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- УРОК 4 -->
+      <article class="lesson-card reveal" id="zones" data-lesson="4">
+        <div class="lesson-header">
+          <span class="lesson-tag">Урок 04</span>
+          <button type="button" class="complete-btn" data-toggle-lesson="4">Отметить урок пройденным</button>
+        </div>
+        <h2 class="lesson-title">Климат, погода и природные зоны</h2>
+
+        <div class="lesson-body reverse">
+          <div class="lesson-text">
+            <p>
+              <strong>Погода</strong> и <strong>климат</strong> часто путают, хотя разница простая: погода — это то, что происходит за окном прямо сегодня (дождь, ветер, +18 °C), а климат — это привычный, многолетний режим погоды в конкретном регионе за десятки лет.
+            </p>
+            <p>
+              Главный фактор климата — угол падения солнечных лучей. У экватора солнце светит почти отвесно, поэтому там всегда жарко, а ближе к полюсам лучи скользят по поверхности и греют слабо. Сочетание тепла и влаги формирует <strong>природные зоны</strong> — от суровой тундры до влажных джунглей.
+            </p>
+            <ul class="fact-list">
+              <li><strong>Близость к океану</strong> смягчает климат: лето становится прохладнее, а зима — теплее.</li>
+              <li><strong>Высота над уровнем моря</strong> тоже важна: каждые 1 000 м вверх температура падает на ~6 °C.</li>
+              <li><strong>Природные зоны</strong> сменяют друг друга от полюсов к экватору.</li>
+            </ul>
+          </div>
+
+          <div class="lesson-media">
+            <div class="dual-photos">
+              <div class="photo-frame">
+                <img
+                  src="https://images.pexels.com/photos/8710594/pexels-photo-8710594.jpeg"
+                  alt="Хвойный лес и горное озеро"
+                  referrerpolicy="no-referrer"
+                  loading="lazy"
+                  onerror="handleImgError(this, 'Хвойный лес и озеро')"
+                />
+              </div>
+              <div class="photo-frame">
+                <img
+                  src="https://images.unsplash.com/photo-1782046819867-98901fce35b7?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
+                  alt="Песчаные дюны в пустыне"
+                  referrerpolicy="no-referrer"
+                  loading="lazy"
+                  onerror="handleImgError(this, 'Пустынные дюны')"
+                />
+              </div>
+            </div>
+            <p class="photo-caption">Контраст природных зон: прохладные леса и жаркие пустыни</p>
+          </div>
+        </div>
+
+        <!-- Интерактивный переключатель «Природные зоны Земли» -->
+        <div class="zones-widget" aria-label="Интерактивный справочник природных зон">
+          <div class="earth-controls-title">Природные зоны Земли — выберите зону</div>
+          <div class="pill-tabs" id="zoneTabs">
+            <button type="button" class="pill-btn active" data-zone="taiga">Тайга</button>
+            <button type="button" class="pill-btn" data-zone="desert">Пустыня</button>
+            <button type="button" class="pill-btn" data-zone="tropics">Тропический лес</button>
+            <button type="button" class="pill-btn" data-zone="tundra">Тундра</button>
+          </div>
+          <div class="zone-card-out" id="zoneOutput" aria-live="polite">
+            <div>
+              <div class="zone-stat-label">Температура и осадки</div>
+              <div class="zone-stat-val" id="zoneClimate">Зима до −30 °C, лето +15…+20 °C; умеренные осадки (400–600 мм в год).</div>
+            </div>
+            <div>
+              <div class="zone-stat-label">Растения и животные</div>
+              <div class="zone-stat-val" id="zoneLife">Ель, сосна, лиственница, кедр; бурый медведь, лось, рысь, соболь.</div>
+            </div>
+            <div>
+              <div class="zone-stat-label">Где встречается</div>
+              <div class="zone-stat-val" id="zoneWhere">Север Евразии (Сибирь, Скандинавия) и Канада.</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- УРОК 5 -->
+      <article class="lesson-card reveal" id="lesson-5" data-lesson="5">
+        <div class="lesson-header">
+          <span class="lesson-tag">Урок 05</span>
+          <button type="button" class="complete-btn" data-toggle-lesson="5">Отметить урок пройденным</button>
+        </div>
+        <h2 class="lesson-title">Страны, население и современная география</h2>
+
+        <div class="lesson-body">
+          <div class="lesson-text">
+            <p>
+              География изучает не только природу, но и то, как на планете живут люди. Сегодня на Земле существует около <strong>195 независимых государств</strong>, а численность населения превысила 8 миллиардов человек. Исторически крупные города почти всегда вырастали у рек и морских побережий — там было проще торговать, ловить рыбу и вести хозяйство.
+            </p>
+            <p>
+              Сейчас мир активно переходит к <strong>урбанизации</strong>: больше половины человечества живёт в городах и мегаполисах. А сами географы давно не ограничиваются бумажными картами — они работают со спутниковыми снимками, системами <strong>ГИС</strong> (геоинформационными системами), прогнозируют климат и помогают беречь природу.
+            </p>
+            <ul class="fact-list">
+              <li><strong>ГИС-технологии</strong> лежат в основе навигаторов, доставки и планирования городов.</li>
+              <li><strong>Самые населённые страны</strong> мира сегодня — Индия и Китай (более 1,4 млрд человек в каждой).</li>
+              <li><strong>Экологическая география</strong> помогает отслеживать вырубку лесов и таяние ледников.</li>
+            </ul>
+          </div>
+
+          <div class="lesson-media">
+            <div class="photo-frame">
+              <img
+                src="https://images.pexels.com/photos/33803478/pexels-photo-33803478/free-photo-of-panama-city-night-skyline-aerial-view.jpeg?cs=tinysrgb&dpr=1&w=500"
+                alt="Ночной мегаполис с высоты птичьего полёта"
+                referrerpolicy="no-referrer"
+                loading="lazy"
+                onerror="handleImgError(this, 'Современный мегаполис')"
+              />
+            </div>
+            <p class="photo-caption">Современный прибрежный мегаполис ночью</p>
+          </div>
+        </div>
+
+        <!-- 3 ключевых показателя -->
+        <div class="stats-row" aria-label="Ключевые цифры населения Земли">
+          <div class="stat-box">
+            <div class="stat-num">~195</div>
+            <div class="stat-desc">независимых стран на планете</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">8+ млрд</div>
+            <div class="stat-desc">жителей Земли сегодня</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">&gt;56%</div>
+            <div class="stat-desc">населения живёт в городах</div>
+          </div>
+        </div>
+      </article>
+
+    </div>
+
+    <!-- =======================================================================
+         INTERACTIVE MINI-QUIZ
+         ======================================================================= -->
+    <section class="quiz-section reveal" id="quiz" aria-label="Интерактивный мини-тест">
+      <div class="quiz-card">
+        <div class="quiz-top">
+          <h2 class="quiz-heading">Проверь себя: мини-тест</h2>
+          <span class="quiz-step" id="quizStep">Вопрос 1 из 6</span>
+        </div>
+
+        <div id="quizBody">
+          <p class="quiz-question" id="quizQuestion"></p>
+          <div class="quiz-options" id="quizOptions"></div>
+          <div class="quiz-feedback" id="quizFeedback" aria-live="polite"></div>
+          <button type="button" class="quiz-next-btn" id="quizNextBtn">Следующий вопрос →</button>
+        </div>
+
+        <div class="quiz-result" id="quizResult">
+          <div class="quiz-score-big" id="quizScoreBig">0 / 6</div>
+          <p class="quiz-rating" id="quizRating"></p>
+          <button type="button" class="cta-btn" id="quizRestartBtn">Пройти тест ещё раз</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================================
+       MINIMAL FOOTER (NO AUTHOR REPETITION)
+       ========================================================================= -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <span>Обучающая страница по географии</span>
+        <a href="#top" class="back-top-link">Наверх ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =======================================================================
+         1. ONE-SHOT SVG FALLBACK FOR IMAGES
+         ======================================================================= */
+      window.handleImgError = function (imgEl, label) {
+        if (imgEl.dataset.fallbackDone) return;
+        imgEl.dataset.fallbackDone = '1';
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="550" viewBox="0 0 800 550">
+          <rect width="800" height="550" fill="#E3F1F4"/>
+          <path d="M0 410 L210 250 L380 370 L560 210 L800 390 L800 550 L0 550 Z" fill="#2D6A4F" fill-opacity="0.22"/>
+          <circle cx="640" cy="120" r="46" fill="#D4B982" fill-opacity="0.5"/>
+          <text x="400" y="290" font-family="Inter, sans-serif" font-size="24" font-weight="700" fill="#1B4332" text-anchor="middle">${label}</text>
+        </svg>`;
+        imgEl.src = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+      };
+
+      /* =======================================================================
+         2. READING PROGRESS BAR ON SCROLL
+         ======================================================================= */
+      const readingProgress = document.getElementById('readingProgress');
+      function updateReadingProgress() {
+        const scrollTop = window.scrollY || document.documentElement.scrollTop;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+        readingProgress.style.width = pct + '%';
+      }
+      window.addEventListener('scroll', updateReadingProgress, { passive: true });
+      updateReadingProgress();
+
+      /* =======================================================================
+         3. SCROLL-REVEAL ANIMATIONS (INTERSECTION OBSERVER)
+         ======================================================================= */
+      const revealEls = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries, obs) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              obs.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        revealEls.forEach((el) => observer.observe(el));
+      } else {
+        revealEls.forEach((el) => el.classList.add('visible'));
+      }
+
+      /* =======================================================================
+         4. COURSE PROGRESS TRACKER (5 LESSONS)
+         ======================================================================= */
+      const completedLessons = new Set();
+      const progressText = document.getElementById('courseProgressText');
+      const progressPct = document.getElementById('courseProgressPct');
+      const progressBar = document.getElementById('courseProgressBar');
+
+      function updateCourseProgress() {
+        const count = completedLessons.size;
+        const pct = Math.round((count / 5) * 100);
+        progressText.textContent = `Прогресс курса: ${count} из 5 уроков пройдено`;
+        progressPct.textContent = `${pct}%`;
+        progressBar.style.width = `${pct}%`;
+      }
+
+      document.querySelectorAll('[data-toggle-lesson]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.toggleLesson;
+          const card = btn.closest('.lesson-card');
+          if (completedLessons.has(id)) {
+            completedLessons.delete(id);
+            btn.classList.remove('is-done');
+            btn.textContent = 'Отметить урок пройденным';
+            if (card) card.classList.remove('completed');
+          } else {
+            completedLessons.add(id);
+            btn.classList.add('is-done');
+            btn.textContent = 'Урок пройден ✓';
+            if (card) card.classList.add('completed');
+          }
+          updateCourseProgress();
+        });
+      });
+
+      /* =======================================================================
+         5. LESSON 1 INTERACTIVE: EARTH CROSS-SECTION
+         ======================================================================= */
+      const EARTH_LAYERS = {
+        crust: {
+          depth: 'Глубина: 5–70 км',
+          temp: 'Температура: до +1 000 °C',
+          fact: 'Самый тонкий и твёрдый верхний слой планеты, на котором находятся все материки, горы и дно океанов.'
+        },
+        mantle: {
+          depth: 'Глубина: 70–2 900 км',
+          temp: 'Температура: +1 000…+3 700 °C',
+          fact: 'Самый массивный слой Земли. Горячие породы здесь медленно перемешиваются и двигают литосферные плиты.'
+        },
+        outer: {
+          depth: 'Глубина: 2 900–5 150 км',
+          temp: 'Температура: +4 000…+5 000 °C',
+          fact: 'Жидкий слой из расплавленного железа и никеля. Его движение создаёт магнитное поле, защищающее Землю.'
+        },
+        inner: {
+          depth: 'Глубина: 5 150–6 371 км',
+          temp: 'Температура: около +5 500 °C',
+          fact: 'Твёрдый металлический шар в центре планеты — он не плавится из-за колоссального давления.'
+        }
+      };
+
+      const earthDepth = document.getElementById('earthDepth');
+      const earthTemp = document.getElementById('earthTemp');
+      const earthFact = document.getElementById('earthFact');
+      const earthTabBtns = document.querySelectorAll('#earthTabs .pill-btn');
+      const earthRings = document.querySelectorAll('.earth-layer-ring');
+
+      function selectEarthLayer(layerKey) {
+        const data = EARTH_LAYERS[layerKey];
+        if (!data) return;
+        earthDepth.textContent = data.depth;
+        earthTemp.textContent = data.temp;
+        earthFact.textContent = data.fact;
+
+        earthTabBtns.forEach((b) => b.classList.toggle('active', b.dataset.layer === layerKey));
+        earthRings.forEach((r) => r.classList.toggle('active-ring', r.dataset.layer === layerKey));
+      }
+
+      earthTabBtns.forEach((btn) => btn.addEventListener('click', () => selectEarthLayer(btn.dataset.layer)));
+      earthRings.forEach((ring) => ring.addEventListener('click', () => selectEarthLayer(ring.dataset.layer)));
+
+      /* =======================================================================
+         6. LESSON 4 INTERACTIVE: NATURAL ZONES SWITCHER
+         ======================================================================= */
+      const ZONES_DATA = {
+        taiga: {
+          climate: 'Зима до −30 °C, лето +15…+20 °C; умеренные осадки (400–600 мм в год).',
+          life: 'Ель, сосна, лиственница, кедр; бурый медведь, лось, рысь, соболь.',
+          where: 'Север Евразии (Сибирь, Скандинавия) и Канада.'
+        },
+        desert: {
+          climate: 'Днём до +45 °C, ночью резкое похолодание; осадков меньше 250 мм в год.',
+          life: 'Кактусы, саксаул, верблюжья колючка; верблюды, фенеки, тушканчики, ящерицы.',
+          where: 'Северная Африка (Сахара), Аравийский полуостров, центр Австралии.'
+        },
+        tropics: {
+          climate: 'Круглый год +24…+28 °C; очень влажно, дожди идут почти каждый день (более 2 000 мм).',
+          life: 'Пальмы, лианы, орхидеи; ягуары, туканы, обезьяны, тысячи видов насекомых.',
+          where: 'Бассейн Амазонки, Центральная Африка, Юго-Восточная Азия.'
+        },
+        tundra: {
+          climate: 'Долгая морозная зима, короткое лето до +10 °C; сильные ветры и вечная мерзлота.',
+          life: 'Мхи, лишайники, карликовые берёзы; северный олень, песец, полярная сова.',
+          where: 'Северное побережье России, Аляски, Канады и Гренландии.'
+        }
+      };
+
+      const zoneBtns = document.querySelectorAll('#zoneTabs .pill-btn');
+      const zoneClimate = document.getElementById('zoneClimate');
+      const zoneLife = document.getElementById('zoneLife');
+      const zoneWhere = document.getElementById('zoneWhere');
+
+      zoneBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const data = ZONES_DATA[btn.dataset.zone];
+          if (!data) return;
+          zoneBtns.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          zoneClimate.textContent = data.climate;
+          zoneLife.textContent = data.life;
+          zoneWhere.textContent = data.where;
+        });
+      });
+
+      /* =======================================================================
+         7. INTERACTIVE MINI-QUIZ (6 QUESTIONS)
+         ======================================================================= */
+      const QUIZ_QUESTIONS = [
+        {
+          q: 'Какую примерно часть поверхности Земли занимает Мировой океан?',
+          options: ['Около 50%', 'Около 71%', 'Около 85%'],
+          correct: 1,
+          explain: 'Вода покрывает примерно 71% поверхности планеты, а на сушу приходится лишь 29%.'
+        },
+        {
+          q: 'Чем климат отличается от погоды?',
+          options: [
+            'Погода бывает только зимой, а климат — летом',
+            'Погода — это состояние атмосферы сегодня, а климат — многолетний режим за десятки лет',
+            'Это два одинаковых понятия'
+          ],
+          correct: 1,
+          explain: 'Погода может меняться каждый час, а климат описывает привычные условия региона за долгие годы.'
+        },
+        {
+          q: 'Как называется самая глубокая точка Мирового океана?',
+          options: ['Марианская впадина', 'Зондский жёлоб', 'Бермудская впадина'],
+          correct: 0,
+          explain: 'Марианская впадина в Тихом океане уходит на глубину почти 11 километров (−10 994 м).'
+        },
+        {
+          q: 'Почему на Земле образуются высокие горные цепи вроде Гималаев?',
+          options: [
+            'Из-за сильных океанских приливов',
+            'Из-за столкновения и сжатия литосферных плит',
+            'Из-за таяния древних ледников'
+          ],
+          correct: 1,
+          explain: 'Когда литосферные плиты сталкиваются, земная кора сминается в складки и медленно поднимается вверх.'
+        },
+        {
+          q: 'От какой линии на карте отсчитывается географическая широта?',
+          options: ['От экватора', 'От Гринвичского меридиана', 'От Северного полюса'],
+          correct: 0,
+          explain: 'Широта показывает расстояние на север или юг от экватора, а от Гринвича отсчитывают долготу.'
+        },
+        {
+          q: 'Какой материк является самым большим по площади?',
+          options: ['Африка', 'Северная Америка', 'Евразия'],
+          correct: 2,
+          explain: 'Евразия занимает около 54 млн км² — это более трети всей суши на Земле.'
+        }
+      ];
+
+      let quizIdx = 0;
+      let quizScore = 0;
+      let answered = false;
+
+      const quizStep = document.getElementById('quizStep');
+      const quizBody = document.getElementById('quizBody');
+      const quizQuestion = document.getElementById('quizQuestion');
+      const quizOptions = document.getElementById('quizOptions');
+      const quizFeedback = document.getElementById('quizFeedback');
+      const quizNextBtn = document.getElementById('quizNextBtn');
+      const quizResult = document.getElementById('quizResult');
+      const quizScoreBig = document.getElementById('quizScoreBig');
+      const quizRating = document.getElementById('quizRating');
+      const quizRestartBtn = document.getElementById('quizRestartBtn');
+
+      function renderQuizQuestion() {
+        const item = QUIZ_QUESTIONS[quizIdx];
+        answered = false;
+        quizStep.textContent = `Вопрос ${quizIdx + 1} из ${QUIZ_QUESTIONS.length}`;
+        quizQuestion.textContent = item.q;
+        quizOptions.innerHTML = '';
+        quizFeedback.className = 'quiz-feedback';
+        quizFeedback.textContent = '';
+        quizNextBtn.classList.remove('show');
+        quizNextBtn.textContent = quizIdx === QUIZ_QUESTIONS.length - 1 ? 'Показать результат →' : 'Следующий вопрос →';
+
+        item.options.forEach((optText, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'quiz-opt-btn';
+          btn.textContent = optText;
+          btn.addEventListener('click', () => handleAnswer(idx, btn));
+          quizOptions.appendChild(btn);
+        });
+      }
+
+      function handleAnswer(selectedIdx, clickedBtn) {
+        if (answered) return;
+        answered = true;
+        const item = QUIZ_QUESTIONS[quizIdx];
+        const allBtns = quizOptions.querySelectorAll('.quiz-opt-btn');
+
+        allBtns.forEach((b, i) => {
+          b.disabled = true;
+          if (i === item.correct) b.classList.add('is-correct');
+        });
+
+        if (selectedIdx === item.correct) {
+          quizScore++;
+          quizFeedback.className = 'quiz-feedback show good';
+          quizFeedback.textContent = 'Верно! ' + item.explain;
+        } else {
+          clickedBtn.classList.add('is-wrong');
+          quizFeedback.className = 'quiz-feedback show bad';
+          quizFeedback.textContent = 'Не совсем так. ' + item.explain;
+        }
+        quizNextBtn.classList.add('show');
+      }
+
+      quizNextBtn.addEventListener('click', () => {
+        if (quizIdx < QUIZ_QUESTIONS.length - 1) {
+          quizIdx++;
+          renderQuizQuestion();
+        } else {
+          quizBody.style.display = 'none';
+          quizResult.classList.add('show');
+          quizStep.textContent = 'Тест завершён';
+          quizScoreBig.textContent = `${quizScore} из ${QUIZ_QUESTIONS.length}`;
+          if (quizScore === QUIZ_QUESTIONS.length) {
+            quizRating.textContent = 'Отличный результат! Вы уверенно разобрались во всех темах курса.';
+          } else if (quizScore >= 4) {
+            quizRating.textContent = 'Хороший результат! Основные понятия географии усвоены.';
+          } else {
+            quizRating.textContent = 'Неплохое начало — можно быстро перечитать уроки выше и попробовать снова.';
+          }
+        }
+      });
+
+      quizRestartBtn.addEventListener('click', () => {
+        quizIdx = 0;
+        quizScore = 0;
+        quizResult.classList.remove('show');
+        quizBody.style.display = 'block';
+        renderQuizQuestion();
+      });
+
+      renderQuizQuestion();
+    })();
+  </script>
+</body>
+</html>
